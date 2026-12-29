@@ -570,9 +570,14 @@ func (e *Chromium) NotifyParentWindowPositionChanged() error {
 }
 
 func (e *Chromium) Focus() {
+	if e.controller == nil {
+		return
+	}
 	err := e.controller.MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC)
 	if err != nil {
-		e.errorCallback(err)
+		// A refused focus request is not fatal: WebView2 answers E_INVALIDARG
+		// while the host window is still disabled by a modal dialog.
+		log.Printf("[WebView2] MoveFocus failed: %v", err)
 	}
 }
 
